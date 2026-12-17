@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Верно — неверно: Рекорд Алика Радуги</title>
+<meta name="claude:search" content="Интерактивная игра «Верно — неверно» для 7 класса по теме «Рекорд Алика Радуги». Ученики перетаскивают карточки с утверждениями в зелёную зону «Верно» или красную «Неверно» на фоне ночного стадиона в сине-золотых тонах. Есть таймер на 60 секунд, счётчик, беговая дорожка прогресса, кубок и конфетти в конце.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto+Condensed:wght@400;700&display=swap">
+<style>
+:root{--blue:#0b2a6b;--deep:#061636;--gold:#f5c542;--gold2:#ffdf7a;--green:#1fb35a;--red:#e0393b;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#030b1f;color:var(--ink);font-family:"Roboto Condensed",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-user-select:none;user-select:none}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;container-type:inline-size;overflow:hidden;
+background:
+ radial-gradient(40% 30% at 12% 6%,rgba(255,240,190,.55),transparent 60%),
+ radial-gradient(40% 30% at 88% 6%,rgba(255,240,190,.55),transparent 60%),
+ linear-gradient(180deg,#0a1f52 0%,#123a8c 34%,#0d2c6b 35%,#0d2c6b 36%,transparent 36%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 .6%,transparent .6% 1.6%),
+ linear-gradient(180deg,#0a1f52 0%,#173f8f 36%,#0b2558 58%,#081a40 100%)}
+.stands{position:absolute;left:0;right:0;top:20%;height:22%;background:
+ radial-gradient(circle at 50% 50%,rgba(245,197,66,.35) 0 22%,transparent 24%) 0 0/2.2cqw 2.2cqw,
+ radial-gradient(circle at 50% 50%,rgba(255,255,255,.18) 0 22%,transparent 24%) 1.1cqw 1.1cqw/2.2cqw 2.2cqw,
+ linear-gradient(#0e2d6e,#14387f);opacity:.75;border-bottom:.3cqw solid var(--gold)}
+.lights{position:absolute;top:2%;width:9cqw;height:4cqw;background:repeating-linear-gradient(90deg,#fff7d6 0 1.2cqw,#c9b97a 1.2cqw 1.5cqw);border-radius:.4cqw;box-shadow:0 0 4cqw 1.5cqw rgba(255,240,190,.55)}
+.lights.l{left:7%}.lights.r{right:7%}
+svg.track{position:absolute;left:0;bottom:0;width:100%;height:45%}
+.deco{position:absolute;opacity:.85;filter:drop-shadow(0 .4cqw .8cqw rgba(0,0,0,.5))}
+.ui{position:absolute;inset:0;display:grid;grid-template-rows:auto auto 1fr auto;gap:1.2cqw;padding:1.6cqw 2.4cqw 1cqw}
+header{display:grid;grid-template-columns:1fr auto;gap:2cqw;align-items:center}
+h1{margin:0;font-family:Oswald,sans-serif;font-weight:700;font-size:4.2cqw;line-height:1;color:var(--gold2);text-shadow:0 .25cqw 0 #6b4a00,0 0 2cqw rgba(245,197,66,.6)}
+.sub{margin:.4cqw 0 0;font-size:1.4cqw;color:#dce7ff}
+.topic{font-family:Oswald,sans-serif;font-size:1.3cqw;color:var(--gold);letter-spacing:.05em}
+.stats{display:flex;gap:1cqw}
+.stat{background:rgba(6,22,54,.85);border:.2cqw solid var(--gold);border-radius:1cqw;padding:.6cqw 1.4cqw;text-align:center;min-width:9cqw}
+.stat b{display:block;font-family:Oswald,sans-serif;font-size:2.8cqw;line-height:1.05;color:#fff}
+.stat span{font-size:1.1cqw;color:var(--gold2)}
+.stat.warn b{color:#ff8c8c}
+.progress{position:relative;height:3.6cqw;background:linear-gradient(#1d4fb5,#163f93);border:.2cqw solid var(--gold);border-radius:2cqw;overflow:hidden}
+.progress::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 31%,rgba(255,255,255,.55) 31% 34%,transparent 34% 66%,rgba(255,255,255,.55) 66% 69%,transparent 69%)}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(245,197,66,.15),rgba(245,197,66,.55));transition:width .6s ease}
+.finish{position:absolute;right:0;top:0;bottom:0;width:2.6cqw;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/1.2cqw 1.2cqw}
+.mark{position:absolute;top:0;bottom:0;width:.15cqw;background:rgba(245,197,66,.7)}
+.runner{position:absolute;top:50%;left:1cqw;transform:translate(0,-50%);width:3cqw;height:3cqw;transition:left .6s ease}
+.board{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:1.6cqw;min-height:0}
+.zone{position:relative;border-radius:1.4cqw;border:.35cqw dashed rgba(255,255,255,.75);padding:1cqw;display:flex;flex-direction:column;gap:.7cqw;min-height:0;transition:transform .2s,box-shadow .2s}
+.zone.yes{background:linear-gradient(160deg,rgba(31,179,90,.88),rgba(10,110,52,.9))}
+.zone.no{background:linear-gradient(160deg,rgba(224,57,59,.88),rgba(140,20,26,.9))}
+.zone h2{margin:0 0 .3cqw;text-align:center;font-family:Oswald,sans-serif;font-size:2.8cqw;letter-spacing:.08em;text-shadow:0 .2cqw .4cqw rgba(0,0,0,.4)}
+.zone.hover{transform:scale(1.03);box-shadow:0 0 0 .35cqw var(--gold),0 0 3cqw rgba(245,197,66,.8)}
+.zone .hint{margin:auto 0 0;text-align:center;font-size:1.05cqw;opacity:.8}
+.tray{display:flex;flex-direction:column;gap:.9cqw;justify-content:center;min-height:0}
+.card{position:relative;z-index:1;background:linear-gradient(180deg,#fffdf4,#fbefc6);color:#0b2350;border:.25cqw solid var(--gold);border-radius:1cqw;padding:.9cqw 1.2cqw;font-size:1.55cqw;font-weight:700;line-height:1.2;cursor:grab;touch-action:none;box-shadow:0 .4cqw .8cqw rgba(0,0,0,.35);display:flex;gap:.8cqw;align-items:center}
+.card::before{content:"";flex:none;width:1.9cqw;height:1.9cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#e0a915 60%,#9a6d00);box-shadow:inset 0 0 0 .2cqw #b8860b}
+.card.drag{cursor:grabbing;z-index:20;box-shadow:0 1.2cqw 2.4cqw rgba(0,0,0,.5);transition:none}
+.card.back{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.zone .card{font-size:1.25cqw;padding:.6cqw .9cqw;cursor:default}
+.card.ok{border-color:#5cff9b;box-shadow:0 0 0 .25cqw #5cff9b,0 0 2.4cqw #2bff7a}
+.card.bad{border-color:#ff5a5a;box-shadow:0 0 0 .3cqw #ff5a5a,0 0 2.6cqw #ff2b2b;animation:shake .35s}
+@keyframes shake{25%{translate:-.6cqw 0}75%{translate:.6cqw 0}}
+footer{display:flex;justify-content:space-between;align-items:end;gap:1cqw}
+.btns{display:flex;gap:1cqw}
+button{font:700 1.4cqw Oswald,sans-serif;letter-spacing:.04em;color:#0b2350;background:linear-gradient(180deg,var(--gold2),var(--gold));border:none;border-radius:2cqw;padding:.8cqw 2cqw;cursor:pointer;box-shadow:0 .3cqw 0 #9a6d00;min-height:44px}
+button:hover{filter:brightness(1.08)}
+button:active{translate:0 .2cqw;box-shadow:0 .1cqw 0 #9a6d00}
+button:focus-visible{outline:.25cqw solid #fff;outline-offset:.25cqw}
+button.ghost{background:rgba(6,22,54,.85);color:var(--gold2);border:.2cqw solid var(--gold);box-shadow:none}
+.sign{font-size:1cqw;color:rgba(255,255,255,.75)}
+.overlay{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(3,11,31,.72);backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+.panel{text-align:center;background:linear-gradient(180deg,rgba(11,42,107,.96),rgba(6,22,54,.96));border:.35cqw solid var(--gold);border-radius:2cqw;padding:2.4cqw 4cqw;max-width:62cqw;box-shadow:0 0 5cqw rgba(245,197,66,.35)}
+.panel h2{margin:.5cqw 0;font-family:Oswald,sans-serif;font-size:3.6cqw;line-height:1.1;color:var(--gold2)}
+.panel p{margin:.6cqw 0 1.6cqw;font-size:1.6cqw;color:#dce7ff}
+.panel .btns{justify-content:center}
+.panel button{font-size:1.8cqw;padding:1cqw 2.6cqw}
+.cup{width:14cqw;height:14cqw;animation:pop .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+canvas#confetti{position:absolute;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="stands"></div>
+  <div class="lights l"></div><div class="lights r"></div>
+  <svg class="track" viewBox="0 0 1600 405" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5bd1"/><stop offset="1" stop-color="#0c2f7a"/></linearGradient></defs>
+    <rect x="0" y="40" width="1600" height="365" fill="#0f6b3a"/>
+    <path d="M-200 405 Q800 40 1800 405 Z" fill="url(#tg)"/>
+    <g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="4">
+      <path d="M-120 405 Q800 85 1720 405"/><path d="M-40 405 Q800 130 1640 405"/>
+      <path d="M40 405 Q800 175 1560 405"/><path d="M120 405 Q800 220 1480 405"/>
+      <path d="M200 405 Q800 265 1400 405"/>
+    </g>
+    <path d="M280 405 Q800 310 1320 405 Z" fill="#127a43"/>
+  </svg>
+  <!-- медали и кубки -->
+  <svg class="deco" style="left:1.2cqw;bottom:1.2cqw;width:6cqw" viewBox="0 0 60 90" aria-hidden="true"><path d="M18 0h10l6 34h-10zM42 0H32l-6 34h10z" fill="#1d4fb5"/><circle cx="30" cy="58" r="24" fill="#f5c542" stroke="#9a6d00" stroke-width="4"/><circle cx="30" cy="58" r="14" fill="none" stroke="#fff3b0" stroke-width="3"/><text x="30" y="65" font-size="20" text-anchor="middle" fill="#7a5200" font-family="Oswald">1</text></svg>
+  <svg class="deco" style="right:1.4cqw;bottom:1cqw;width:7cqw" viewBox="0 0 80 90" aria-hidden="true"><path d="M20 6h40v22c0 16-9 28-20 28S20 44 20 28z" fill="#f5c542" stroke="#9a6d00" stroke-width="3"/><path d="M20 12H8c0 14 6 20 14 22M60 12h12c0 14-6 20-14 22" fill="none" stroke="#f5c542" stroke-width="5"/><rect x="34" y="56" width="12" height="12" fill="#e0a915"/><rect x="22" y="68" width="36" height="16" rx="2" fill="#1d4fb5" stroke="#f5c542" stroke-width="3"/></svg>
+
+  <div class="ui">
+    <header>
+      <div>
+        <div class="topic">РЕКОРД АЛИКА РАДУГИ · 7 КЛАСС</div>
+        <h1>Верно — неверно</h1>
+        <p class="sub">Прочитайте утверждения и распределите их по соответствующим категориям.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="score">0 / 5</b><span>правильно</span></div>
+        <div class="stat" id="timeBox"><b id="time">60</b><span>секунд</span></div>
+      </div>
+    </header>
+
+    <div class="progress" aria-label="Прохождение задания">
+      <div class="fill" id="fill"></div>
+      <div class="mark" style="left:20%"></div><div class="mark" style="left:40%"></div><div class="mark" style="left:60%"></div><div class="mark" style="left:80%"></div>
+      <div class="finish"></div>
+      <svg class="runner" id="runner" viewBox="0 0 40 40" aria-hidden="true"><circle cx="24" cy="7" r="5" fill="#ffdf7a"/><path d="M22 13l-6 10 7 4-3 11M22 13l4 10 8 2M18 18l-8 2M23 27l-11 4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="board">
+      <div class="zone yes" data-answer="true"><h2>ВЕРНО</h2><p class="hint">Перетащите сюда верные утверждения</p></div>
+      <div class="tray" id="tray"></div>
+      <div class="zone no" data-answer="false"><h2>НЕВЕРНО</h2><p class="hint">Перетащите сюда неверные утверждения</p></div>
+    </div>
+
+    <footer>
+      <div class="btns">
+        <button id="restart" class="ghost" type="button">Играть заново</button>
+        <button id="fs" class="ghost" type="button">Полноэкранный режим</button>
+      </div>
+      <div class="sign">Nazerke Bolat</div>
+    </footer>
+  </div>
+
+  <div class="overlay" id="startOv">
+    <div class="panel">
+      <h2>Рекорд Алика Радуги</h2>
+      <p>У вас 60 секунд. Перетащите каждое утверждение в зону «ВЕРНО» или «НЕВЕРНО».</p>
+      <div class="btns"><button id="start" type="button">Начать игру</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv" hidden>
+    <div class="panel">
+      <svg class="cup" id="cup" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c99300"/></linearGradient></defs>
+        <path d="M30 10h60v34c0 22-13 38-30 38S30 66 30 44z" fill="url(#cg)" stroke="#7a5200" stroke-width="3"/>
+        <path d="M30 18H14c0 20 8 30 20 32M90 18h16c0 20-8 30-20 32" fill="none" stroke="url(#cg)" stroke-width="7"/>
+        <rect x="52" y="82" width="16" height="14" fill="#e0a915"/>
+        <rect x="34" y="96" width="52" height="18" rx="3" fill="#1d4fb5" stroke="#f5c542" stroke-width="3"/>
+        <path d="M60 28l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#fff6cf"/>
+      </svg>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <div class="btns">
+        <button id="again" type="button">Играть заново</button>
+        <button id="fs2" class="ghost" type="button">Полноэкранный режим</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti" hidden></canvas>
+</div>
+
+<script>
+{
+const ITEMS=[
+  ["Алик занимался прыжками в высоту.",true],
+  ["Герой не стремился к победе.",false],
+  ["На пути к успеху возникают трудности.",true],
+  ["Для достижения цели не нужно тренироваться.",false],
+  ["Упорство помогает добиться результата.",true]
+];
+const $=id=>document.getElementById(id);
+const tray=$("tray"),zones=[...document.querySelectorAll(".zone")];
+let score=0,left=60,timer=null,playing=false,ac=null;
+
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){ac=null}}
+function tone(freqs,type,dur,vol){
+  if(!ac)return;const t=ac.currentTime;
+  freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+    const s=t+i*dur*.8;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+dur);
+    o.connect(g).connect(ac.destination);o.start(s);o.stop(s+dur+.05)});
+}
+const good=()=>tone([660,880,1320],"sine",.18,.25);
+const bad=()=>tone([200,150],"square",.16,.08);
+const fanfare=()=>tone([523,659,784,1047,784,1047],"triangle",.22,.22);
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function updateHUD(){
+  $("score").textContent=score+" / 5";
+  $("time").textContent=left;
+  $("timeBox").classList.toggle("warn",left<=10);
+  const p=score/5;
+  $("fill").style.width=(p*100)+"%";
+  $("runner").style.left="calc("+(p*100)+"% - "+(p*3.4)+"cqw + "+((1-p)*1)+"cqw)";
+}
+
+function build(){
+  tray.innerHTML="";
+  zones.forEach(z=>z.querySelectorAll(".card").forEach(c=>c.remove()));
+  shuffle(ITEMS.map((x,i)=>i)).forEach(i=>{
+    const c=document.createElement("div");
+    c.className="card";c.textContent=ITEMS[i][0];c.dataset.i=i;
+    c.addEventListener("pointerdown",down);
+    tray.appendChild(c);
+  });
+}
+
+let drag=null;
+function zoneAt(x,y){return zones.find(z=>{const r=z.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
+function down(e){
+  if(!playing||e.currentTarget.dataset.done)return;
+  e.preventDefault();audio();
+  const c=e.currentTarget;
+  c.classList.remove("back","bad");
+  c.classList.add("drag");
+  try{c.setPointerCapture(e.pointerId)}catch(_){}
+  drag={c,x:e.clientX,y:e.clientY,id:e.pointerId};
+  c.addEventListener("pointermove",move);
+  c.addEventListener("pointerup",up);
+  c.addEventListener("pointercancel",up);
+}
+function move(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.c.style.transform="translate("+(e.clientX-drag.x)+"px,"+(e.clientY-drag.y)+"px) rotate(-2deg)";
+  const z=zoneAt(e.clientX,e.clientY);
+  zones.forEach(q=>q.classList.toggle("hover",q===z));
+}
+function up(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const c=drag.c;drag=null;
+  c.removeEventListener("pointermove",move);c.removeEventListener("pointerup",up);c.removeEventListener("pointercancel",up);
+  c.classList.remove("drag");
+  zones.forEach(q=>q.classList.remove("hover"));
+  const z=zoneAt(e.clientX,e.clientY);
+  if(!z||!playing){return goBack(c,false)}
+  const right=String(ITEMS[c.dataset.i][1])===z.dataset.answer;
+  if(right){
+    c.style.transform="";c.dataset.done="1";c.classList.add("ok");
+    z.insertBefore(c,z.querySelector(".hint"));
+    score++;good();updateHUD();
+    if(score===5)finish(true);
+  }else{
+    bad();goBack(c,true);
+  }
+}
+function goBack(c,wrong){
+  c.classList.add("back");
+  if(wrong)c.classList.add("bad");
+  requestAnimationFrame(()=>{c.style.transform=""});
+  setTimeout(()=>c.classList.remove("bad"),900);
+}
+
+function start(){
+  audio();
+  clearInterval(timer);
+  score=0;left=60;playing=true;
+  build();updateHUD();
+  $("startOv").hidden=true;$("endOv").hidden=true;stopConfetti();
+  timer=setInterval(()=>{left--;updateHUD();if(left<=0)finish(false)},1000);
+}
+function finish(win){
+  playing=false;clearInterval(timer);
+  $("cup").style.display=win?"":"none";
+  $("endTitle").textContent=win?"Поздравляем! Рекорд установлен!":"Время вышло!";
+  $("endText").textContent=win?("Все 5 утверждений распределены верно за "+(60-left)+" с."):("Правильных ответов: "+score+" из 5. Попробуйте ещё раз!");
+  setTimeout(()=>{$("endOv").hidden=false;if(win){fanfare();confetti()}},win?400:0);
+}
+
+// конфетти
+const cv=$("confetti"),cx=cv.getContext("2d");let parts=[],raf=0,until=0;
+function confetti(){
+  const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;
+  const cols=["#f5c542","#ffdf7a","#1d4fb5","#4f8bff","#ffffff","#1fb35a"];
+  parts=Array.from({length:180},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height*.6,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:(4+Math.random()*7)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  cv.hidden=false;until=performance.now()+5000;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+}
+function frame(t){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy*devicePixelRatio*.8;p.r+=p.vr;if(p.y>cv.height&&t<until){p.y=-20;p.x=Math.random()*cv.width}
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  if(t<until||parts.some(p=>p.y<cv.height))raf=requestAnimationFrame(frame);else stopConfetti();
+}
+function stopConfetti(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);cv.hidden=true}
+
+// полноэкранный режим
+function isFs(){return document.fullscreenElement||document.webkitFullscreenElement}
+function toggleFs(){
+  try{
+    if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+    else{const el=document.documentElement;const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{})}
+  }catch(e){}
+}
+function fsLabel(){const t=isFs()?"Выйти из полноэкранного режима":"Полноэкранный режим";$("fs").textContent=t;$("fs2").textContent=t}
+document.addEventListener("fullscreenchange",fsLabel);
+document.addEventListener("webkitfullscreenchange",fsLabel);
+
+$("start").addEventListener("click",start);
+$("again").addEventListener("click",start);
+$("restart").addEventListener("click",start);
+$("fs").addEventListener("click",toggleFs);
+$("fs2").addEventListener("click",toggleFs);
+
+updateHUD();
+}
+</script>
+</body>
+</html>
